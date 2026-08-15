@@ -46,7 +46,7 @@ export function validateOrder(order: Order): string[] {
 }
 
 export function calculateNetAmount(amount: number, discount: number): number {
-  const discountedAmount = amount + discount;
+  const discountedAmount = amount - discount;
   return roundCurrency(discountedAmount);
 }
 
