@@ -1,4 +1,5 @@
 import { ProcessedPayment } from './paymentService';
+import { roundCurrency } from './settlementMath';
 
 export interface PaymentLedgerEntry {
   sequence: number;
@@ -39,7 +40,7 @@ export function summarizeLedger(entries: PaymentLedgerEntry[]): LedgerSummary {
   return {
     approvedCount: entries.filter((entry) => entry.status === 'approved').length,
     rejectedCount: entries.filter((entry) => entry.status === 'rejected').length,
-    totalAmount: Math.round(entries.reduce((total, entry) => total + entry.amount, 0) * 100) / 100,
+    totalAmount: roundCurrency(entries.reduce((total, entry) => total + entry.amount, 0)),
     currencies,
   };
 }

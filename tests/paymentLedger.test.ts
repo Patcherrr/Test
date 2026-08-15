@@ -36,4 +36,14 @@ describe('Payment ledger reconciliation', () => {
     const entry = createLedgerEntry(firstPayment, 1);
     expect(() => appendLedgerEntry([entry], entry)).toThrow('Ledger sequence 1 already exists');
   });
+
+  it('rounds aggregate totals without changing entry ordering', () => {
+    const entries = [
+      createLedgerEntry(processOrderPayment({ id: 'ord_3', amount: 199.99, customerTier: 'premium' }), 3),
+      createLedgerEntry(processOrderPayment({ id: 'ord_4', amount: 80.01, customerTier: 'standard' }), 4),
+    ];
+
+    expect(summarizeLedger(entries).totalAmount).toBe(260);
+    expect(entries.map((entry) => entry.sequence)).toEqual([3, 4]);
+  });
 });

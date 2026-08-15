@@ -1,3 +1,7 @@
+import { buildSettlementBreakdown, calculateNetAmount, roundCurrency } from './settlementMath';
+
+export { calculateNetAmount, roundCurrency } from './settlementMath';
+
 export interface Order {
   id: string;
   amount: number;
@@ -14,6 +18,7 @@ export interface ProcessedPayment {
   status: 'approved' | 'rejected';
   currency: string;
   serviceFee: number;
+  totalAmount: number;
   auditTrail: string[];
 }
 
@@ -32,10 +37,6 @@ export function calculateServiceFee(amount: number, tier: Order['customerTier'])
   return roundCurrency(amount * rate);
 }
 
-export function roundCurrency(amount: number): number {
-  return Math.round((amount + Number.EPSILON) * 100) / 100;
-}
-
 export function validateOrder(order: Order): string[] {
   const errors: string[] = [];
   if (!order.id.trim()) errors.push('Order id is required');
@@ -43,11 +44,6 @@ export function validateOrder(order: Order): string[] {
   if (order.amount <= 0) errors.push('Order amount must be greater than zero');
   if (!['standard', 'premium', 'enterprise'].includes(order.customerTier)) errors.push('Customer tier is not supported');
   return errors;
-}
-
-export function calculateNetAmount(amount: number, discount: number): number {
-  const discountedAmount = amount - discount;
-  return roundCurrency(discountedAmount);
 }
 
 export function buildAuditTrail(order: Order, discount: number, serviceFee: number): string[] {
@@ -71,16 +67,17 @@ export function processOrderPayment(order: Order): ProcessedPayment {
 
   const discount = calculateOrderDiscount(order.customerTier, order.amount);
   const serviceFee = calculateServiceFee(order.amount - discount, order.customerTier);
-  const finalAmount = calculateNetAmount(order.amount, discount);
+  const settlement = buildSettlementBreakdown(order.amount, discount, serviceFee);
 
   return {
     orderId: order.id,
     originalAmount: order.amount,
     discount,
-    finalAmount,
+    finalAmount: settlement.netAmount,
     status: 'approved',
     currency: normalizeCurrency(order.currency),
     serviceFee,
+    totalAmount: settlement.totalAmount,
     auditTrail: buildAuditTrail(order, discount, serviceFee),
   };
 }

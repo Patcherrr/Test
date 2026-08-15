@@ -8,6 +8,7 @@ import {
   validateOrder,
   Order,
 } from '../src/paymentService';
+import { buildSettlementBreakdown, isBalancedSettlement } from '../src/settlementMath';
 
 describe('Payment Service Test Suite', () => {
   it('calculates tier discounts', () => {
@@ -24,6 +25,7 @@ describe('Payment Service Test Suite', () => {
     expect(result.discount).toBe(200);
     expect(result.finalAmount).toBe(800);
     expect(result.serviceFee).toBe(4);
+    expect(result.totalAmount).toBe(804);
     expect(result.currency).toBe('USD');
     expect(result.auditTrail).toContain('discount:200');
   });
@@ -49,5 +51,25 @@ describe('Payment Service Test Suite', () => {
     const invalid: Order = { id: '', amount: 0, customerTier: 'standard' };
     expect(validateOrder(invalid)).toEqual(['Order id is required', 'Order amount must be greater than zero']);
     expect(() => processOrderPayment(invalid)).toThrow('Order amount must be greater than zero');
+  });
+
+  it('builds a balanced settlement breakdown for audit consumers', () => {
+    const breakdown = buildSettlementBreakdown(1000, 200, 4);
+
+    expect(breakdown).toEqual({
+      grossAmount: 1000,
+      discount: 200,
+      netAmount: 800,
+      serviceFee: 4,
+      totalAmount: 804,
+    });
+    expect(isBalancedSettlement(breakdown)).toBe(true);
+  });
+
+  it('rounds fractional discounts at the shared settlement boundary', () => {
+    const breakdown = buildSettlementBreakdown(199.99, 19.999, 1.8);
+
+    expect(breakdown.netAmount).toBe(179.99);
+    expect(breakdown.totalAmount).toBe(181.79);
   });
 });
