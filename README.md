@@ -1,20 +1,13 @@
-# 🧪 Payment Service Testbed (PatchForge CI Failure Reproduction)
+# Payment Service Testbed
 
-This repository is a self-contained TypeScript microservice containing a deliberate CI failure to demonstrate **PatchForge** live auto-healing.
+This repository is a self-contained TypeScript payment service with settlement, audit, and ledger coverage. PatchForge can open a realistic regression pull request against it so the CI failure, diagnosis, sandbox repair, and GitHub review happen on one branch.
 
-## 🚀 Push to Your GitHub Account
-
-1. Create a new repository on GitHub (e.g. `payment-service-testbed`).
-2. Inside this folder (`testbed-repo/`), run:
+## Run locally
 
 ```bash
-git init
-git add .
-git commit -m "feat: initial commit with deliberate payment calculation bug"
-git branch -M main
-git remote add origin https://github.com/mrtundla0-glitch/payment-service-testbed.git
-git push -u origin main
+npm install
+npm test
+npm run build
 ```
 
-3. GitHub Actions will run `npm test` and **FAIL** on `tests/paymentService.test.ts`.
-4. Point **PatchForge** to `mrtundla0-glitch/payment-service-testbed` to watch the agent intercept the failure, heal the code in the sandbox, pass the tests, and open the auto-healing PR!
+GitHub Actions runs the same tests on every pull request. The default branch is kept green; PatchForge introduces the controlled regression on a separate improvement PR during the live walkthrough.
